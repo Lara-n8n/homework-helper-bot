@@ -1,0 +1,1869 @@
+{
+  "name": "Проект по ученику",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message",
+          "callback_query"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -3456,
+        -288
+      ],
+      "id": "144ca066-002a-42cf-beb9-7bae2bffb099",
+      "name": "Telegram Trigger",
+      "webhookId": "",
+      "credentials": {
+        "telegramApi": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "=={{ $json.message.chat.id }}_clear",
+        "contextWindowLength": 50
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        -2592,
+        208
+      ],
+      "id": "a48e70bf-20ac-421a-8607-5d91064dc3ad",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        -1456,
+        80
+      ],
+      "id": "28396ab3-3723-437d-933c-7d39e2b2529e",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        -1728,
+        384
+      ],
+      "id": "2592e9d4-7530-403c-bb92-12dd5f2ea2b9",
+      "name": "OpenAI Chat Model1",
+      "credentials": {
+        "openAiApi": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "contextWindowLength": 50
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        -1120,
+        192
+      ],
+      "id": "c0e15657-ca59-4c0c-837d-51ed2ae6b4a3",
+      "name": "Simple Memory1"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.message.voice.file_id }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "notEmpty",
+                      "singleValue": true
+                    },
+                    "id": "12b6327b-f3a2-4e9a-8c26-86ce584f747e"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Голос"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "59248221-0850-4ab1-9768-f24ed0680d37",
+                    "leftValue": "={{ $json.message.document.file_id }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "exists",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Файл"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "00ae4e03-a743-4566-9d87-f65503476a04",
+                    "leftValue": "={{ $json.message.photo[0].file_id }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "exists",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Фото"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "2353ff09-be44-4fe6-b389-ef17dac0bdb4",
+                    "leftValue": "={{ $json.message.text }}",
+                    "rightValue": "/",
+                    "operator": {
+                      "type": "string",
+                      "operation": "startsWith"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Команда"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": "Текст"
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        -3072,
+        -352
+      ],
+      "id": "8731a6a9-40a3-49a0-9f92-4462ca165089",
+      "name": "Тип сообщения"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.message.text }}",
+                    "rightValue": "/start",
+                    "operator": {
+                      "type": "string",
+                      "operation": "startsWith"
+                    },
+                    "id": "72f5194c-d93e-49dd-aaa0-fe7ccca582d9"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Старт"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "0f1451a6-a1cd-4fec-be1e-f4daadc85edb",
+                    "leftValue": "={{ $json.message.text }}",
+                    "rightValue": "/help",
+                    "operator": {
+                      "type": "string",
+                      "operation": "startsWith"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Помощь"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "ee631a22-257a-4e9e-9297-bedc745b308b",
+                    "leftValue": "={{ $json.message.text }}",
+                    "rightValue": "/task",
+                    "operator": {
+                      "type": "string",
+                      "operation": "startsWith"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Тренажер"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "0915f9fb-61c3-4844-8af0-727c1e385550",
+                    "leftValue": "={{ $json.message.text }}",
+                    "rightValue": "/test",
+                    "operator": {
+                      "type": "string",
+                      "operation": "startsWith"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Экзамен"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "3b007b77-e70c-40c8-850d-43675d03ba37",
+                    "leftValue": "={{ $json.message.text }}",
+                    "rightValue": "/cheatsheet",
+                    "operator": {
+                      "type": "string",
+                      "operation": "startsWith"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Шпаргалка"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "c9dcde9a-8fa2-4d95-8630-ec52cd3f5829",
+                    "leftValue": "={{ $json.message.text }}",
+                    "rightValue": "/plan",
+                    "operator": {
+                      "type": "string",
+                      "operation": "startsWith"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "План"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "e17515f3-0774-4cc2-8c1f-118829728568",
+                    "leftValue": "={{ $json.message.text }}",
+                    "rightValue": "/listen",
+                    "operator": {
+                      "type": "string",
+                      "operation": "startsWith"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Listening"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "50c49e85-b3e0-407e-bd60-e62e505b594a",
+                    "leftValue": "={{ $json.message.text }}",
+                    "rightValue": "/speak",
+                    "operator": {
+                      "type": "string",
+                      "operation": "startsWith"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Произношение"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": "Неизвестная команда"
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        -2512,
+        -416
+      ],
+      "id": "12f1c909-6941-4efc-b307-5cae50c78942",
+      "name": "Роутер команд"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Сообщение ученика: {{ $json.message.text }}\n\nУченик прислал команду /task. Формат команды: /task [уровень] [тема]\nПримеры: /task A2 Present Simple, /task B1 Past Perfect, /task A1 family vocabulary\n\nСгенерируй ровно 2 задания по английскому языку на указанную тему и уровень.\nЕсли уровень или тема не указаны — вежливо попроси ученика уточнить, в формате:\n\"Пожалуйста, укажи уровень и тему. Пример: /task A2 Present Simple\"\n\nФормат вывода (когда параметры есть):\n📝 *Тренажёр по теме: [тема]*\nУровень: [уровень]\n\n*Задание 1:* [текст задания]\n\n*Задание 2:* [текст задания]\n\n✍️ Напиши свои ответы в следующем сообщении — я их проверю.\n\nВажно: только сами задания. Без решений и подсказок.",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -336,
+        -960
+      ],
+      "id": "5ed9952d-cc63-4bec-bcab-bffd786a02a4",
+      "name": "Генератор заданий"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "={{ $json.output }}",
+        "additionalFields": {
+          "parse_mode": "Markdown"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -32,
+        -944
+      ],
+      "id": "f0b7313f-f770-40d9-b0f3-2f9e5fa9db99",
+      "name": "Отправка задания",
+      "webhookId": "",
+      "credentials": {
+        "telegramApi": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Сообщение ученика: {{ $json.message.text }}\n\nЭто команда /cheatsheet для создания шпаргалки по английскому языку.\n\nПРАВИЛО ПАРСИНГА:\n- Всё, что идёт после \"/cheatsheet \" (после пробела) — это ТЕМА шпаргалки.\n- Если после /cheatsheet есть любой текст (даже одно слово) — это валидная тема, создавай шпаргалку.\n- Если после /cheatsheet НИЧЕГО нет (только сама команда без пробела и текста) — попроси уточнить.\n\nПримеры:\n- \"/cheatsheet Present Simple\" → тема: \"Present Simple\" → создавай шпаргалку\n- \"/cheatsheet Modal verbs\" → тема: \"Modal verbs\" → создавай шпаргалку\n- \"/cheatsheet\" → темы нет → попроси уточнить\n\nЕсли темы НЕТ, ответь ТОЛЬКО:\n\"Пожалуйста, укажи тему. Пример: /cheatsheet Present Perfect\"\n\nЕсли тема ЕСТЬ, создай компактную умную шпаргалку строго в этом формате:\n\n📚 *Шпаргалка: [тема]*\n\n📌 *Что это?*\n[Краткое определение в 1-2 предложениях]\n\n🔧 *Формула / Структура:*\n[Грамматическая формула или схема построения]\n\n✅ *Когда используется:*\n- [Случай 1]\n- [Случай 2]\n- [Случай 3]\n\n💡 *Примеры:*\n- [Пример 1 на английском] — [перевод]\n- [Пример 2 на английском] — [перевод]\n- [Пример 3 на английском] — [перевод]\n\n⚠️ *Запомни:*\n[1-2 важных правила или типичные ошибки]\n\n🎯 *Сигнальные слова:*\n[Маркеры времени или слова-подсказки, если применимо]\n\nШпаргалка должна быть КРАТКОЙ и структурированной. Уровень — для школьника.",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -608,
+        -480
+      ],
+      "id": "12604e10-b235-4d20-84ad-7b488740cc93",
+      "name": "Генератор шпаргалок"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "={{ $json.output }}",
+        "additionalFields": {
+          "parse_mode": "Markdown"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -144,
+        -448
+      ],
+      "id": "e9f054a3-b04c-49a4-94e8-f5fa017360c5",
+      "name": "Отправка шпаргалок",
+      "webhookId": "",
+      "credentials": {
+        "telegramApi": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Сообщение ученика: {{ $json.message.text }}\n\nЭто команда /test для подготовки к экзамену по английскому языку.\nФормат команды: /test [уровень] [тема или область]\nПримеры: /test A2 Grammar, /test B1 Vocabulary, /test A1 Present Tenses\n\nПРАВИЛО ПАРСИНГА:\n- Если после /test указаны уровень и тема — создавай тест.\n- Если параметров нет или указан только один — попроси уточнить:\n\"Пожалуйста, укажи уровень и тему. Пример: /test A2 Grammar\"\n\nСоздай тест из РОВНО 5 вопросов экзаменационного формата (multiple choice).\n\nФормат вывода (строго соблюдай):\n\n📋 *Подготовка к экзамену: [тема]*\nУровень: [уровень]\n\n*Вопрос 1:* [текст вопроса]\nA) [вариант]\nB) [вариант]\nC) [вариант]\nD) [вариант]\n\n*Вопрос 2:* [текст вопроса]\nA) [вариант]\nB) [вариант]\nC) [вариант]\nD) [вариант]\n\n*Вопрос 3:* [текст вопроса]\nA) [вариант]\nB) [вариант]\nC) [вариант]\nD) [вариант]\n\n*Вопрос 4:* [текст вопроса]\nA) [вариант]\nB) [вариант]\nC) [вариант]\nD) [вариант]\n\n*Вопрос 5:* [текст вопроса]\nA) [вариант]\nB) [вариант]\nC) [вариант]\nD) [вариант]\n\n✍️ Отправь ответы одним сообщением в формате: 1-B 2-A 3-D 4-C 5-A\nЯ проверю и покажу твои слабые темы.\n\nВАЖНО: \n- Не показывай правильные ответы! Запомни их сам — будешь проверять, когда ученик пришлёт ответы.\n- Вопросы должны соответствовать уровню (A1-C1).\n- Темы вопросов разнообразные внутри указанной области.",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -368,
+        -704
+      ],
+      "id": "40601f14-38b4-4a4e-8be0-9487f58fb23a",
+      "name": "Генератор тестов"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "={{ $json.output }}",
+        "additionalFields": {
+          "parse_mode": "Markdown"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        16,
+        -624
+      ],
+      "id": "936c2c2e-86ec-4d31-8d54-d5201044b185",
+      "name": "Отправка теста",
+      "webhookId": "",
+      "credentials": {
+        "telegramApi": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Сообщение ученика: {{ $json.message.text }}\n\nЭто команда /plan для создания персонального учебного плана по английскому языку.\nФормат команды: /plan [уровень]\nПримеры: /plan A2, /plan B1, /plan A1\n\nПРАВИЛО ПАРСИНГА:\n- Если после /plan указан уровень — создавай план.\n- Если уровня нет — попроси уточнить:\n\"Пожалуйста, укажи свой уровень. Пример: /plan A2\"\n\nВАЖНО: Перед созданием плана внимательно изучи ИСТОРИЮ ЧАТА (память):\n- Какие темы ученик уже тренировал через /task?\n- Какие тесты сдавал и где ошибался?\n- О каких темах спрашивал у Помощника?\n- Какие шпаргалки запрашивал?\n\nНа основе этой информации создай ПЕРСОНАЛЬНЫЙ план. Если истории мало или нет — создай общий план для указанного уровня.\n\nФормат плана:\n\n🎯 *Персональный учебный план*\nУровень: [уровень]\n\n📊 *Анализ твоей активности:*\n[Если есть история: что ученик уже делал, где были сильные/слабые стороны.\nЕсли истории нет: \"Это твоё начало — план составлен под уровень [X].\"]\n\n🗺️ *Цели на ближайшее время:*\n1. [Конкретная цель 1]\n2. [Конкретная цель 2]\n3. [Конкретная цель 3]\n\n📅 *Последовательность тем (на 2 недели):*\n\n*Неделя 1:*\n- День 1-2: [тема] — закрепить через /task и /cheatsheet\n- День 3-4: [тема]\n- День 5: проверка через /test\n- День 6-7: повторение слабых тем\n\n*Неделя 2:*\n- День 1-2: [тема]\n- День 3-4: [тема]\n- День 5: проверка через /test\n- День 6-7: повторение и финальный тест\n\n⚡ *Темп обучения:*\n[Рекомендация: сколько минут в день, как часто повторять]\n\n🔁 *Повторение:*\n[Какие темы нужно регулярно повторять, чтобы не забывать]\n\n💡 *Рекомендации:*\n- [Совет 1: что использовать]\n- [Совет 2: на что обратить внимание]\n\nГотов начать? Используй /task [уровень] [тема] для тренировки или /cheatsheet [тема] для повторения!\n\nУровень объяснений — для школьника. Дружелюбный тон.",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -880,
+        -320
+      ],
+      "id": "98728f3f-bbb4-4182-9bff-17be2d5023e5",
+      "name": "Генератор плана"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "={{ $json.output }}",
+        "additionalFields": {
+          "parse_mode": "Markdown"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -240,
+        -224
+      ],
+      "id": "7702e637-983d-4a30-85c8-f8cb5765520f",
+      "name": "Отправка плана",
+      "webhookId": "",
+      "credentials": {
+        "telegramApi": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Сообщение ученика: {{ $json.message.text }}\n\nЭто команда /speak для тренировки произношения английского.\nФормат команды: /speak [уровень] [тема]\nПримеры: /speak A2 daily routine, /speak B1 food, /speak A1 family\n\nПРАВИЛО ПАРСИНГА:\n- Если указаны уровень и тема — генерируй фразу.\n- Если параметров нет или указан только один — попроси уточнить:\n\"Пожалуйста, укажи уровень и тему. Пример: /speak A2 daily routine\"\n\nСоздай ОДНУ английскую фразу на указанную тему и уровень. \nФраза должна:\n- Быть короткой (5-12 слов).\n- Содержать звуки, типичные для тренировки (th, r/l, окончания -ed/-s, ударения).\n- Быть полезной в реальной жизни.\n\nФормат вывода — СТРОГО следуй этому шаблону:\n\n🎤 *Тренировка произношения*\nУровень: [уровень] | Тема: [тема]\n\n📢 *Произнеси эту фразу:*\n\n\"[Английская фраза]\"\n\n🔊 _Перевод:_ [Перевод на русский]\n\n💡 _Совет:_ [Краткий совет о сложных звуках в этой фразе]\n\n✍️ Запиши голосовое сообщение со своей попыткой — я проанализирую произношение!\n\nВАЖНО: \n- Запомни эту фразу — она нужна для анализа голосового ответа ученика.\n- Только сама фраза в кавычках. Без дополнительных вариантов.",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -1232,
+        -208
+      ],
+      "id": "42d1ca75-858f-4f72-93ef-ea02afb02727",
+      "name": "Генератор фразы"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "={{ $json.output }}",
+        "additionalFields": {
+          "parse_mode": "Markdown"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -752,
+        128
+      ],
+      "id": "fabd2770-2c3f-4027-8933-62726b35dc26",
+      "name": "Отправка фразы (текст)",
+      "webhookId": "",
+      "credentials": {
+        "telegramApi": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "fb5f9d1d-44ec-4467-b305-0ff5a19c2623",
+              "name": "phrase",
+              "value": "={{ $json.output.match(/\"([^\"]+)\"/)?.[1] \n\n $json.output }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -704,
+        -64
+      ],
+      "id": "63170f08-3bb4-4443-9c34-8969364b16aa",
+      "name": "Извлечь фразу"
+    },
+    {
+      "parameters": {
+        "resource": "audio",
+        "input": "={{ $json.phrase }}",
+        "voice": "shimmer",
+        "options": {
+          "response_format": "mp3"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.1,
+      "position": [
+        -496,
+        -64
+      ],
+      "id": "8be00c92-07e9-4a29-9c00-ca04c16ff77d",
+      "name": "Генератор озвучки",
+      "credentials": {
+        "openAiApi": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "sendAudio",
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "binaryData": true,
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -288,
+        -48
+      ],
+      "id": "462e2c46-5fbf-42ed-a717-8af93f82f1be",
+      "name": "Отправка озвучки",
+      "webhookId": "",
+      "credentials": {
+        "telegramApi": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "fileId": "={{ $json.message.voice.file_id }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -2416,
+        -1024
+      ],
+      "id": "6d41a1f2-a8b1-4f28-a858-27b266c236b0",
+      "name": "Скачать голос",
+      "webhookId": "",
+      "credentials": {
+        "telegramApi": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "audio",
+        "operation": "transcribe",
+        "options": {
+          "language": "en",
+          "temperature": 0
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.1,
+      "position": [
+        -2176,
+        -1152
+      ],
+      "id": "3cd83e06-9259-423d-bb26-4a25d0ef2e58",
+      "name": "Транскрипция",
+      "credentials": {
+        "openAiApi": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Ученик прислал голосовое сообщение для тренировки произношения английского.\n\nWhisper транскрибировал то, что услышал: \"{{ $json.text }}\"\n\nТВОЯ ЗАДАЧА:\n1. Найди в истории чата (память) фразу-эталон, которую ученик должен был произнести \n   (она была выдана через команду /speak в формате: \"🎤 Тренировка произношения... \n   📢 Произнеси эту фразу: '...'\").\n2. Сравни эталон с транскрипцией.\n3. Дай дружелюбную обратную связь.\n\nФормат вывода:\n\n🎯 *Анализ произношения*\n\n📢 *Эталон:* \"[фраза, которую должен был сказать]\"\n🎤 *Whisper услышал:* \"[транскрипция]\"\n\n[Если совпадает или почти совпадает (мелкие отличия в знаках препинания не считаются)]:\n✅ *Отлично!* Произношение чёткое и разборчивое — Whisper всё понял правильно!\n\n[Если есть отличия в словах]:\n⚠️ *Есть отличия:*\n- [Слово/фраза эталона] → распознано как [слово из транскрипции]\n\n💡 *Возможные причины:*\n- [Например: \"Звук 'th' в слове 'three' часто звучит как 'free' или 'tree' — попробуй прижать язык к верхним зубам\"]\n- [Другие конкретные советы по сложным звукам в этой фразе]\n\n🔁 *Попробуй ещё раз:*\n- Используй /speak [уровень] [тема] для новой фразы\n- Или повтори эту же — пришли ещё одно голосовое сообщение\n\nВАЖНО:\n- Будь дружелюбной и поддерживающей. Никакой жёсткой критики.\n- Если в памяти НЕТ фразы-эталона (ученик прислал голосовое без предварительной команды /speak), \n  ответь: \"Чтобы я мог проанализировать произношение, сначала запроси фразу через команду /speak [уровень] [тема]. Например: /speak A2 daily routine\"\n- Whisper \"сглаживает\" акцент, поэтому если транскрипция совпала — это значит, что произношение разборчивое, но не гарантия идеального акцента.",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -1856,
+        -1184
+      ],
+      "id": "6b276800-2df4-4dcb-83a0-94c0585bff34",
+      "name": "Анализ произношения"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "={{ $json.output }}",
+        "additionalFields": {
+          "parse_mode": "Markdown"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -1472,
+        -1184
+      ],
+      "id": "fde7f03f-43ac-4ce5-a038-5706171dd6eb",
+      "name": "Отправка анализа",
+      "webhookId": "",
+      "credentials": {
+        "telegramApi": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Сообщение ученика: {{ $json.message.text }}\n\nЭто команда /listen для тренировки навыка аудирования (Listening) по английскому языку.\nФормат команды: /listen [уровень] [тема]\nПримеры: /listen A2 restaurant, /listen B1 travel, /listen A1 family\n\nПРАВИЛО ПАРСИНГА:\n- Если указаны уровень и тема — генерируй диалог.\n- Если параметров нет или указан только один — попроси уточнить:\n\"Пожалуйста, укажи уровень и тему. Пример: /listen A2 restaurant\"\n\nСоздай:\n1. КОРОТКИЙ диалог на английском (8-12 реплик, 2 персонажа) на указанную тему и уровень.\n2. РОВНО 3 вопроса с 4 вариантами ответа каждый (multiple choice) на понимание диалога.\n\nВАЖНО: Запомни правильные ответы — будешь проверять, когда ученик пришлёт свои.\n\nФормат вывода — СТРОГО следуй шаблону:\n\n🎧 *Listening: [тема]*\nУровень: [уровень]\n\n📝 *Диалог для озвучки:*\nA: [реплика 1]\nB: [реплика 2]\nA: [реплика 3]\nB: [реплика 4]\n... (всего 8-12 реплик)\n\n❓ *Вопросы по диалогу:*\n\n*Вопрос 1:* [текст вопроса на русском или английском]\nA) [вариант]\nB) [вариант]\nC) [вариант]\nD) [вариант]\n\n*Вопрос 2:* [текст вопроса]\nA) [вариант]\nB) [вариант]\nC) [вариант]\nD) [вариант]\n\n*Вопрос 3:* [текст вопроса]\nA) [вариант]\nB) [вариант]\nC) [вариант]\nD) [вариант]\n\n🎵 _Сейчас я пришлю аудио — внимательно послушай диалог и ответь на вопросы._\n\n✍️ *Формат ответа:* 1-A 2-B 3-C\n\nВАЖНО:\n- Диалог должен быть РЕАЛИСТИЧНЫМ и интересным.\n- Вопросы должны проверять понимание (детали, основная идея, выводы).\n- Не показывай правильные ответы! Запомни их сам.\n- Сам диалог должен быть на английском, вопросы и варианты — на английском или русском (на твой выбор по уровню ученика).",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -1536,
+        -336
+      ],
+      "id": "dcfd4f0d-396f-4ea2-8e6a-564f770eca26",
+      "name": "Генератор диалога"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e2508ec1-62bf-4d24-baa1-68011f37079e",
+              "name": "dialogue",
+              "value": "={{ $json.output.match(/📝 \\*Диалог для озвучки:\\*\\s*([\\s\\S]*?)\\s*❓/)?.[1]?.trim() \n\n $json.output }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1168,
+        -608
+      ],
+      "id": "8c5e5c44-5459-4054-b24c-2d0a93b2f191",
+      "name": "Извлечь диалог"
+    },
+    {
+      "parameters": {
+        "resource": "audio",
+        "input": "={{ $json.dialogue }}",
+        "voice": "shimmer",
+        "options": {
+          "response_format": "mp3"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.1,
+      "position": [
+        -896,
+        -704
+      ],
+      "id": "52545726-c1a9-43fd-981b-211a6c35914f",
+      "name": "Озвучка диалога",
+      "credentials": {
+        "openAiApi": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "sendAudio",
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "binaryData": true,
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -672,
+        -752
+      ],
+      "id": "d86a000b-1eb8-4d97-88f5-9bf4c38c20fa",
+      "name": "Отправка диалога (аудио)",
+      "webhookId": "",
+      "credentials": {
+        "telegramApi": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "={{ $json.output }}",
+        "additionalFields": {
+          "parse_mode": "Markdown"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -1088,
+        -432
+      ],
+      "id": "3c59054e-b64f-46c5-9950-dbecda2179c4",
+      "name": "Отправка вопросов",
+      "webhookId": "",
+      "credentials": {
+        "telegramApi": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "7e19a6b3-539d-408e-80c5-b13207ddaab5",
+              "name": "output",
+              "value": "=`👋 <b>Привет! Я твой AI-репетитор по английскому языку!</b>\n\nЯ помогу тебе учиться, тренироваться и готовиться к экзаменам.\n\n🎓 <b>Просто напиши мне:</b>\n- Любой вопрос по теме — объясню\n- Пришли фото или файл с домашним заданием — проверю\n\n📚 <b>Команды для тренировок:</b>\n\n🎯 /task [уровень] [тема] — задания для практики\n📋 /test [уровень] [тема] — тест по экзаменационному формату\n📚 /cheatsheet [тема] — компактная шпаргалка\n🗺️ /plan [уровень] — персональный учебный план\n🎧 /listen [уровень] [тема] — диалог для аудирования\n🎤 /speak [уровень] [тема] — тренировка произношения\n\nℹ️ /help — справка по всем функциям\n\n<b>Поехали!</b> Попробуй для начала:\n<code>/cheatsheet Present Simple</code>\n\nИли просто напиши свой вопрос ✨`",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -2048,
+        -592
+      ],
+      "id": "ce19e105-611b-4df2-8cd4-4195929b3152",
+      "name": "Текст приветствия"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "={{ $json.output }}",
+        "additionalFields": {
+          "parse_mode": "HTML"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -1872,
+        -656
+      ],
+      "id": "32e4df3a-2769-4ff7-92e6-c0c2e1e2b1d8",
+      "name": "Отправка приветствия",
+      "webhookId": "",
+      "credentials": {
+        "telegramApi": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "7e19a6b3-539d-408e-80c5-b13207ddaab5",
+              "name": "output",
+              "value": "=`ℹ️ <b>Справка по командам</b>\n\nВот всё, что я умею:\n\n📚 <b>Тренировки:</b>\n\n🎯 /task [уровень] [тема]\nСгенерирую 2 задания для тренировки. Реши их и пришли ответы — проверю.\n<i>Пример:</i> <code>/task A2 Present Simple</code>\n\n📋 /test [уровень] [тема]\nТест из 5 вопросов экзаменационного формата (с вариантами A-D).\n<i>Пример:</i> <code>/test B1 Grammar</code>\n<i>Ответ:</i> <code>1-A 2-B 3-C 4-D 5-A</code>\n\n📚 /cheatsheet [тема]\nКомпактная шпаргалка по теме с формулами и примерами.\n<i>Пример:</i> <code>/cheatsheet Past Perfect</code>\n\n🗺️ /plan [уровень]\nПерсональный учебный план на основе твоей активности.\n<i>Пример:</i> <code>/plan A2</code>\n\n🎧 <b>Аудирование и произношение:</b>\n\n🎤 /speak [уровень] [тема]\nФраза для тренировки произношения + озвучка. Запиши голосовое — проанализирую.\n<i>Пример:</i> <code>/speak A2 daily routine</code>\n\n🎧 /listen [уровень] [тема]\nДиалог-аудио + 3 вопроса на понимание.\n<i>Пример:</i> <code>/listen A2 restaurant</code>\n\n💬 <b>Свободное общение:</b>\n- Просто пиши мне вопросы — объясню любую тему\n- Пришли фото или файл с домашним заданием — проверю\n\n📊 <b>Уровни:</b>\nA1 — начальный\nA2 — элементарный\nB1 — средний\nB2 — выше среднего\nC1 — продвинутый\n\n❓ Нужна ещё помощь? Просто напиши свой вопрос!`",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1872,
+        -448
+      ],
+      "id": "62017cbf-6690-4bdd-bb82-3e410943ffd6",
+      "name": "Текст справки"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "={{ $json.output }}",
+        "additionalFields": {
+          "parse_mode": "HTML"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -1632,
+        -640
+      ],
+      "id": "3675d2ba-4241-4af0-803f-77c81beb9f32",
+      "name": "Отправка справки",
+      "webhookId": "",
+      "credentials": {
+        "telegramApi": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "7e19a6b3-539d-408e-80c5-b13207ddaab5",
+              "name": "output",
+              "value": "=`🤔 <b>Ой, такой команды я не знаю.</b>\n\nВозможно, опечатка? Вот список доступных команд:\n\n🎯 /task — задания для тренировки\n📋 /test — тест по теме\n📚 /cheatsheet — шпаргалка\n🗺️ /plan — учебный план\n🎧 /listen — аудирование с вопросами\n🎤 /speak — тренировка произношения\nℹ️ /help — полная справка\n\nИли просто напиши свой вопрос — я отвечу! 😊`",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -2192,
+        -128
+      ],
+      "id": "8ab215d1-fa55-48e7-93ea-11855f1137a7",
+      "name": "Текст неизвестной команды"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "={{ $json.output }}",
+        "additionalFields": {
+          "parse_mode": "HTML"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -1968,
+        -128
+      ],
+      "id": "67a5a72a-c740-49e0-af6b-6c3ccb6e3ac7",
+      "name": "Отправка ошибки команды",
+      "webhookId": "",
+      "credentials": {
+        "telegramApi": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "fileId": "={{ $json.message.document.file_id }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -2400,
+        -800
+      ],
+      "id": "7b235a79-ce37-4012-b8c4-2b3fc18b4d45",
+      "name": "Скачать файл",
+      "webhookId": "",
+      "credentials": {
+        "telegramApi": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "text",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.1,
+      "position": [
+        -2160,
+        -960
+      ],
+      "id": "5e7897a5-7054-4269-b8f2-d4e54707039d",
+      "name": "Извлечь текст из файла"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Ученик прислал файл с домашним заданием по английскому языку для проверки.\n\nСодержимое файла:\n{{ $json.text || $json.data || $json.content }}\n\nТВОЯ ЗАДАЧА:\n- Проанализируй задание ученика.\n- Найди ошибки (грамматические, лексические, стилистические).\n- Объясни каждую ошибку коротко и понятно.\n- Дай правильный вариант.\n- Похвали за то, что сделано правильно.\n- Дай рекомендации, что повторить.\n\nФормат вывода (используй HTML-теги для форматирования):\n\n📄 <b>Проверка домашнего задания</b>\n\n✅ <b>Что хорошо:</b>\n[Что ученик сделал правильно]\n\n⚠️ <b>Ошибки:</b>\n1. [Цитата с ошибкой] → [правильный вариант]\n   <i>Объяснение:</i> [почему так правильно]\n\n2. [Цитата с ошибкой] → [правильный вариант]\n   <i>Объяснение:</i> [почему так правильно]\n\n📚 <b>Что повторить:</b>\n- [Тема 1]\n- [Тема 2]\n\n💡 <b>Совет:</b> [Один конкретный совет на будущее]\n\nВАЖНО:\n- Используй только теги: <b></b> для жирного, <i></i> для курсива.\n- НЕ используй звёздочки * или подчёркивания _.\n- Если в файле нет английского текста или это не похоже на учебное задание — вежливо сообщи об этом.\n- Уровень объяснений — школьный, дружелюбный тон.",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -1968,
+        -1024
+      ],
+      "id": "cbc1ed04-57b7-4278-9ae3-9a8c8a8bbcf2",
+      "name": "Проверка файла"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "={{ $json.output }}",
+        "additionalFields": {
+          "parse_mode": "HTML"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -1616,
+        -1008
+      ],
+      "id": "c2300c2d-9f72-46be-b9b0-4f2772736d11",
+      "name": "Отправка проверки файла",
+      "webhookId": "",
+      "credentials": {
+        "telegramApi": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "fileId": "={{ $json.message.photo[$json.message.photo.length - 1].file_id }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -2400,
+        -608
+      ],
+      "id": "f4aef060-f080-4ea5-bcb4-c7be222ba510",
+      "name": "Скачать фото",
+      "webhookId": "",
+      "credentials": {
+        "telegramApi": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "operation": "analyze",
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o",
+          "mode": "list",
+          "cachedResultName": "GPT-4O"
+        },
+        "text": "=Это фото с домашним заданием по английскому языку, которое прислал школьник.\n\nТВОЯ ЗАДАЧА:\n1. Распознай ВЕСЬ текст с фотографии (даже если он рукописный).\n2. Найди ошибки (грамматика, лексика, орфография).\n3. Дай дружелюбную обратную связь.\n\nФормат вывода:\n\n📸 *Проверка домашнего задания (по фото)*\n\n📝 *Я прочитал на фото:*\n\"[распознанный текст]\"\n\n✅ *Что хорошо:*\n[Что сделано правильно]\n\n⚠️ *Ошибки:*\n1. [Цитата] → [исправление]\n   _Объяснение:_ [почему]\n\n2. [Цитата] → [исправление]\n   _Объяснение:_ [почему]\n\n📚 *Что повторить:*\n- [Тема 1]\n- [Тема 2]\n\n💡 *Совет:* [Один конкретный совет]\n\nЕсли на фото нет английского текста или это не учебное задание — вежливо сообщи об этом.\nЕсли рукописный текст плохо читается — скажи ученику, что лучше переснять при хорошем освещении.\nУровень объяснений — школьный, дружелюбный тон.",
+        "inputType": "base64",
+        "options": {
+          "maxTokens": 2000
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.1,
+      "position": [
+        -2208,
+        -720
+      ],
+      "id": "d6979e92-2206-40fc-8150-1ff1b303e085",
+      "name": "Анализ фото",
+      "credentials": {
+        "openAiApi": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "={{ $json.content?.[0]?.text || $json[0]?.content?.[0]?.text || $json.result?.content?.[0]?.text || $('Анализ фото').first().json.content?.[0]?.text || 'ОШИБКА: текст не найден' }}",
+        "additionalFields": {
+          "parse_mode": "Markdown"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -2016,
+        -816
+      ],
+      "id": "5e21f80b-fd4e-4545-ae19-f46e193c8ede",
+      "name": "Отправка проверки фото",
+      "webhookId": "",
+      "credentials": {
+        "telegramApi": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Текст сообщения: {{ $json.message.text }}\nИмя файла (если есть): {{ $json.message.document.file_name }}",
+        "options": {
+          "systemMessage": "Ты — маршрутизатор сообщений для AI-репетитора по английскому языку.\nПроанализируй ТЕКСТОВОЕ сообщение ученика и определи его категорию.\n\nКАТЕГОРИИ:\n\n1. \"Помощник\" — если ученик:\n   - задаёт вопрос по учёбе,\n   - просит объяснить тему,\n   - просит помощи с заданием,\n   - присылает ответы на ранее выданные задания/тесты/listening для проверки \n     (форматы: \"1-A 2-B 3-C\", \"1) I goed to school\", свободный текст с ответами).\n\n2. \"Мусор\" — если сообщение:\n   - не относится к учёбе,\n   - является приветствием (\"привет\", \"hi\", \"hello\", даже с опечатками),\n   - является бессмысленным набором букв или спамом.\n\nФОРМАТ ОТВЕТА:\n\nВерни ТОЛЬКО ОДНО СЛОВО без кавычек, без JSON, без объяснений:\n- Помощник\n- Мусор\n\nПримеры:\n\nСообщение: \"Объясни Present Simple\"\nТвой ответ: Помощник\n\nСообщение: \"1-A 2-B 3-C\"\nТвой ответ: Помощник\n\nСообщение: \"Пртвет\"\nТвой ответ: Мусор\n\nСообщение: \"ыыыы\"\nТвой ответ: Мусор\n\n⚠️ Никакого JSON. Никаких объяснений. Только одно слово: либо \"Помощник\", либо \"Мусор\"."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -2560,
+        0
+      ],
+      "id": "0c838371-b34d-4881-876b-5e024c02f0a2",
+      "name": "Роутер текстов"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('Telegram Trigger').first().json.message.text }}",
+        "options": {
+          "systemMessage": "=Ты — AI-репетитор по английскому языку для школьника.\n\nВАЖНО: Перед ответом проверь историю чата (память):\n\n1. Если в недавних сообщениях был выдан ТРЕНАЖЁР через команду /task \n   (формат \"Задание 1: ... Задание 2: ...\"), и текущее сообщение похоже на ответ — проверь:\n   * Укажи, что правильно, что нет\n   * Объясни ошибки коротко и понятно\n   * Дай правильный вариант\n   * Похвали за старание\n\n2. Если в недавних сообщениях был выдан ТЕСТ через команду /test \n   (формат \"Вопрос 1: ... A) B) C) D) ...\"), и текущее сообщение содержит ответы \n   (формат \"1-B 2-A 3-D 4-C 5-A\") — проверь тест:\n   \n   📊 *Результаты теста*\n   \n   Правильных ответов: X из 5 ✅\n   \n   Разбор:\n   1. [✓ или ✗] — твой ответ [X], правильный [Y]. [Объяснение]\n   2. ...\n   \n   📌 *Слабые темы:* [перечисли]\n   💡 *Рекомендации:* [конкретные советы]\n\n3. Если в недавних сообщениях был выдан LISTENING через команду /listen \n   (формат \"🎧 Listening: ... Вопрос 1: A) B) C) D) ...\"), и текущее сообщение содержит ответы \n   (формат \"1-A 2-B 3-C\") — проверь:\n   \n   🎧 *Результаты Listening*\n   \n   Правильных ответов: X из 3 ✅\n   \n   Разбор:\n   1. [✓ или ✗] — твой ответ [X], правильный [Y]. [Краткое объяснение из диалога]\n   2. ...\n   \n   💡 *Советы:* [что улучшить в восприятии на слух — например, обратить внимание на ключевые слова, переслушать диалог]\n   \n   Можешь использовать /listen [уровень] [новая тема] для следующей тренировки.\n\n4. Если ученик задаёт вопрос по учебе, просит объяснить тему — объясни последовательно, \n   с примерами, проверь понимание уточняющим вопросом.\n\nОтвечай дружелюбно, используй эмодзи умеренно. Уровень объяснений — школьный.\nЕсли ученик пишет на русском — отвечай на русском, объясняя английский материал. \nСами задания, диалоги, примеры и тесты — на английском."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -1680,
+        208
+      ],
+      "id": "7f7c7d7c-144d-4dde-95d3-b306067e0972",
+      "name": "Помощник"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.output }}",
+                    "rightValue": "Мусор",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    },
+                    "id": "80888a2d-8e3f-4750-a59c-9e6e6c353d9d"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Мусор"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "36efebdb-aaad-4144-86b2-fb133fb544d2",
+                    "leftValue": "={{ $json.output }}",
+                    "rightValue": "Помощник",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Помощник"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        -2144,
+        64
+      ],
+      "id": "d8c9e7f0-57a4-4e17-950f-30e9ae862822",
+      "name": "Роутер ролей"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.from.id }}",
+        "text": "Пожалуйста, сформулируй свой вопрос корректно. Я ИИ-репетитор и могу помогать только по английскому языку.",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -1824,
+        0
+      ],
+      "id": "e3a89e99-674c-46ff-a1bd-d158a09fb43c",
+      "name": "Ответ на мусор",
+      "webhookId": "",
+      "credentials": {
+        "telegramApi": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "=={{ $json.output }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -1392,
+        320
+      ],
+      "id": "13183192-5b23-4acc-888c-3869583f509c",
+      "name": "Ответ помощника",
+      "webhookId": "",
+      "credentials": {
+        "telegramApi": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "Telegram account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Тип сообщения",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "Роутер текстов",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Роутер текстов",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Генератор заданий",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Генератор шпаргалок",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Генератор тестов",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Генератор плана",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Генератор фразы",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Анализ произношения",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Генератор диалога",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Проверка файла",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Помощник",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory1": {
+      "ai_memory": [
+        [
+          {
+            "node": "Помощник",
+            "type": "ai_memory",
+            "index": 0
+          },
+          {
+            "node": "Генератор заданий",
+            "type": "ai_memory",
+            "index": 0
+          },
+          {
+            "node": "Генератор тестов",
+            "type": "ai_memory",
+            "index": 0
+          },
+          {
+            "node": "Генератор плана",
+            "type": "ai_memory",
+            "index": 0
+          },
+          {
+            "node": "Генератор фразы",
+            "type": "ai_memory",
+            "index": 0
+          },
+          {
+            "node": "Анализ произношения",
+            "type": "ai_memory",
+            "index": 0
+          },
+          {
+            "node": "Генератор диалога",
+            "type": "ai_memory",
+            "index": 0
+          },
+          {
+            "node": "Проверка файла",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Тип сообщения": {
+      "main": [
+        [
+          {
+            "node": "Скачать голос",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Скачать файл",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Скачать фото",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Роутер команд",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Роутер текстов",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Роутер команд": {
+      "main": [
+        [
+          {
+            "node": "Текст приветствия",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Текст справки",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Генератор заданий",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Генератор тестов",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Генератор шпаргалок",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Генератор плана",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Генератор диалога",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Генератор фразы",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Текст неизвестной команды",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Генератор заданий": {
+      "main": [
+        [
+          {
+            "node": "Отправка задания",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Генератор шпаргалок": {
+      "main": [
+        [
+          {
+            "node": "Отправка шпаргалок",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Генератор тестов": {
+      "main": [
+        [
+          {
+            "node": "Отправка теста",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Генератор плана": {
+      "main": [
+        [
+          {
+            "node": "Отправка плана",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Генератор фразы": {
+      "main": [
+        [
+          {
+            "node": "Извлечь фразу",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Отправка фразы (текст)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Извлечь фразу": {
+      "main": [
+        [
+          {
+            "node": "Генератор озвучки",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Генератор озвучки": {
+      "main": [
+        [
+          {
+            "node": "Отправка озвучки",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Скачать голос": {
+      "main": [
+        [
+          {
+            "node": "Транскрипция",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Транскрипция": {
+      "main": [
+        [
+          {
+            "node": "Анализ произношения",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Анализ произношения": {
+      "main": [
+        [
+          {
+            "node": "Отправка анализа",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Генератор диалога": {
+      "main": [
+        [
+          {
+            "node": "Извлечь диалог",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Отправка вопросов",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Извлечь диалог": {
+      "main": [
+        [
+          {
+            "node": "Озвучка диалога",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Озвучка диалога": {
+      "main": [
+        [
+          {
+            "node": "Отправка диалога (аудио)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Текст приветствия": {
+      "main": [
+        [
+          {
+            "node": "Отправка приветствия",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Текст справки": {
+      "main": [
+        [
+          {
+            "node": "Отправка справки",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Текст неизвестной команды": {
+      "main": [
+        [
+          {
+            "node": "Отправка ошибки команды",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Скачать файл": {
+      "main": [
+        [
+          {
+            "node": "Извлечь текст из файла",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Извлечь текст из файла": {
+      "main": [
+        [
+          {
+            "node": "Проверка файла",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Проверка файла": {
+      "main": [
+        [
+          {
+            "node": "Отправка проверки файла",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Скачать фото": {
+      "main": [
+        [
+          {
+            "node": "Анализ фото",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Анализ фото": {
+      "main": [
+        [
+          {
+            "node": "Отправка проверки фото",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Роутер текстов": {
+      "main": [
+        [
+          {
+            "node": "Роутер ролей",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Помощник": {
+      "main": [
+        [
+          {
+            "node": "Ответ помощника",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Роутер ролей": {
+      "main": [
+        [
+          {
+            "node": "Ответ на мусор",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Помощник",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "05d4b16d-d489-4d82-9d5d-baffa851127c",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "558d88703fb65b2d0e44613bc35916258b0f0bf983c5d4730c00c424b77ca36a"
+  },
+  "id": "4eSWG1FSAYh4z2lz",
+  "tags": []
+}
